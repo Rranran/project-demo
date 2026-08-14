@@ -396,7 +396,6 @@ async function planRoute(start, end) {
       })
     const res = await fetch(url)
     const data = await res.json()
-    console.log('data', data)
     if (data.status === '1' && data.route && data.route.paths.length > 0) {
       const result = (data.route.paths[0]?.steps || []).reduce(
         (acc, cur) => {
@@ -430,7 +429,6 @@ async function planRoute(start, end) {
 
     throw new Error('暂无路径')
   } catch (e) {
-    console.log('e', e)
     ElMessage.error('路径获取失败，请重试')
   }
 }
