@@ -7,13 +7,13 @@
           <el-icon><MapLocation /></el-icon>
           点位列表
         </div>
-        <div class="panel-count">{{ store.filteredPoints.length }} / {{ store.points.length }}</div>
+        <div class="panel-count">{{ filteredPoints.length }} / {{ store.points.length }}</div>
       </div>
 
       <!-- 搜索框 -->
       <div class="panel-search">
         <el-input
-          v-model="store.searchKeyword"
+          v-model="searchKeyword"
           placeholder="搜索点位名称 / 地址"
           clearable
           size="default"
@@ -27,7 +27,7 @@
       <!-- 点位列表 -->
       <div class="point-list">
         <div
-          v-for="p in store.filteredPoints"
+          v-for="p in filteredPoints"
           :key="p.id"
           class="point-item"
           :class="{ 'is-active': selectedId === p.id }"
@@ -42,11 +42,7 @@
           <div class="point-coord">{{ p.lng.toFixed(5) }}, {{ p.lat.toFixed(5) }}</div>
         </div>
 
-        <el-empty
-          v-if="!store.filteredPoints.length"
-          description="暂无匹配的点位"
-          :image-size="80"
-        />
+        <el-empty v-if="!filteredPoints.length" description="暂无匹配的点位" :image-size="80" />
       </div>
     </div>
   </transition>
@@ -59,9 +55,17 @@ const store = useMapStore()
 
 const selectedId = computed(() => store.activePoint?.id)
 
+const searchKeyword = ref('')
+
+const filteredPoints = computed(() => {
+  const kw = searchKeyword.value.trim().toLowerCase()
+  if (!kw) return store.points
+  return store.points.filter((p) => p.name.toLowerCase().includes(kw))
+})
+
 /** 点击列表项 */
 function handleSelect(p) {
-  store.selectPoint(p.id)
+  store.selectPoint(p)
 }
 </script>
 

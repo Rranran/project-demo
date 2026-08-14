@@ -1,5 +1,5 @@
 <template>
-  <div class="home">
+  <div class="map-wrapper" v-loading="loading" element-loading-text="正在加载地图...">
     <div id="map-container" ref="mapContainer" class="map-container"></div>
 
     <!-- 定位状态提示 -->
@@ -19,11 +19,11 @@
 <script setup>
 import { onMounted, onBeforeUnmount, ref, watch } from 'vue'
 import { ElMessage } from 'element-plus'
-import LeftPanel from '../components/LeftPanel.vue'
-import RightPanel from '../components/RightPanel.vue'
-import { useMapStore, mapEvents } from '../stores/map'
-import { loadAMap } from '../utils/amap'
-import { generatePoints } from '../utils/points'
+import LeftPanel from '@/components/LeftPanel.vue'
+import RightPanel from '@/components/RightPanel.vue'
+import { useMapStore, mapEvents } from '@/stores/map'
+import { loadAMap } from '@/utils/amap'
+import { generatePoints } from '@/utils/points'
 
 const AMAP_KEY = import.meta.env.VITE_AMAP_KEY
 
@@ -63,7 +63,6 @@ async function initMap() {
   const points = generatePoints(store.center.lng, store.center.lat, 100)
   store.setPoints(points)
   renderMarkers(points)
-
   mapEvents.on('selectPoint', handleSelectFromEvent)
 }
 
@@ -120,8 +119,12 @@ watch(
     })
   }
 )
-
-onMounted(initMap)
+const loading = ref(false)
+onMounted(async () => {
+  loading.value = true
+  await initMap()
+  loading.value = false
+})
 
 onBeforeUnmount(() => {
   if (map) map.destroy()
@@ -130,7 +133,7 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
-.home {
+.map-wrapper {
   position: relative;
   width: 100%;
   height: 100%;

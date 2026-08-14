@@ -5,8 +5,8 @@ const router = createRouter({
   routes: [
     {
       path: '/',
-      name: 'Home',
-      component: () => import('../views/Home.vue'),
+      name: 'Amap',
+      component: () => import('../views/amap/Index.vue'),
       meta: {title: '高德地图'}
     },
     {

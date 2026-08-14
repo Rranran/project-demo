@@ -15,28 +15,15 @@ export const useMapStore = defineStore('map', {
     located: false,
     /** 点位数据 */
     points: [],
-    /** 左侧面板搜索关键字 */
-    searchKeyword: '',
     /** 当前选中的点位 */
     activePoint: null,
     /** 框选（圆形圈选）命中的点位 */
-    selectedPoints: []
+    selectedPoints: [],
+    /** 路径规划起点 */
+    startPoint: null,
+    /** 路径规划终点 */
+    endPoint: null
   }),
-
-  getters: {
-    /** 按关键字过滤后的点位 */
-    filteredPoints: (state) => {
-      const kw = state.searchKeyword.trim().toLowerCase()
-      if (!kw) return state.points
-      return state.points.filter(
-        (p) =>
-          p.name.toLowerCase().includes(kw) ||
-          (p.address || '').toLowerCase().includes(kw)
-      )
-    },
-    selectedPoint: (state) =>
-      state.points.find((p) => p.id === state.selectedId) || null
-  },
 
   actions: {
     setPoints(points) {
@@ -49,8 +36,7 @@ export const useMapStore = defineStore('map', {
       this.located = val
     },
     /** 左侧列表选中 */
-    selectPoint(id) {
-      const point = this.points.find((p) => p.id === id)
+    selectPoint(point) {
       mapEvents.emit('selectPoint', point)
     },
     setActivePoint(point) {

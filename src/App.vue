@@ -9,10 +9,9 @@
       @select="handleSelect"
     >
       <div class="app-logo">
-        <el-icon><MapLocation /></el-icon>
-        <span class="app-title">地图点位管理</span>
+        <span class="app-title">项目demo</span>
       </div>
-      <el-menu-item v-for="(menu, idnex) in menus" :key="index" :index="menu.path">
+      <el-menu-item v-for="(menu, index) in menus" :key="index" :index="menu.path">
         {{ menu.name }}
       </el-menu-item>
     </el-menu>
