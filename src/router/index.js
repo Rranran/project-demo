@@ -21,6 +21,12 @@ export const routes = [
           meta: { title: '对比' }
         },
         {
+          path: 'mapbox',
+          name: 'Mapbox',
+          component: () => import('../views/mapbox/Index.vue'),
+          meta: { title: 'MapLibre(Mapbox)' }
+        },
+        {
           path: 'open-layers',
           name: 'OpenLayers',
           component: () => import('../views/open-layers/Index.vue'),

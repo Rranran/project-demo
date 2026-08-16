@@ -56,7 +56,6 @@ function buildMenus(list) {
 
 onMounted(() => {
   menus.value = buildMenus(routes)
-  console.log(menus.value, router)
 })
 
 /** 当前激活菜单项 = 当前路由路径 */

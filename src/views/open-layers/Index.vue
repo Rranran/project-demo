@@ -159,7 +159,6 @@ async function initMap() {
   // 高德：GCJ-02（火星坐标系，矢量瓦片基于 EPSG:3857）
   const center = fromLonLat([lng, lat])
   locateTip.value = msg
-  console.log(lng, lat, center)
 
   const centerFeature = new Feature({
     geometry: new Point(center)
@@ -212,7 +211,7 @@ async function initMap() {
     ],
     view: new View({
       center,
-      zoom: 14,
+      zoom: 15,
       maxZoom: 18
     }),
     controls: defaultControls({
