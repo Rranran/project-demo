@@ -50,7 +50,7 @@ async function initMap() {
     return
   }
 
-  const { lng, lat, msg } = await store.locateCurrent()
+  const { lng, lat, msg } = await store.locateCurrent(true)
   locateTip.value = msg
   map = new amap.Map(mapContainer.value, {
     zoom: 14,
@@ -58,6 +58,20 @@ async function initMap() {
     viewMode: '2D',
     mapStyle: 'amap://styles/normal'
   })
+  const centerMaker = new amap.Marker({
+    position: [lng, lat],
+    content: (() => {
+      const div = document.createElement('div')
+      div.className = 'map-center-marker'
+      div.dataset.id = 'center'
+      div.title = '中心'
+      div.textContent = '中心'
+      return div
+    })(),
+    offset: new amap.Pixel(-14, -14),
+    zIndex: 100
+  })
+  map.add(centerMaker)
 
   // 生成并渲染 100 个点位
   const points = generatePoints(store.center.lng, store.center.lat, 100)
@@ -164,5 +178,55 @@ onBeforeUnmount(() => {
 
 .tip-icon {
   color: #409eff;
+}
+</style>
+
+<style>
+/* ===== 地图点位 Marker 样式 ===== */
+.map-point-marker {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #409eff;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #fff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  cursor: pointer;
+  transition:
+    transform 0.3s ease,
+    background-color 0.3s ease;
+  transform-origin: center center;
+  user-select: none;
+}
+
+.map-center-marker {
+  background: #f00;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #fff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+.map-point-marker:hover {
+  background: #66b1ff;
+}
+
+.map-point-marker.is-active {
+  background: #f56c6c;
+  transform: scale(1.5);
+  z-index: 999;
+  box-shadow: 0 4px 12px rgba(245, 108, 108, 0.6);
 }
 </style>

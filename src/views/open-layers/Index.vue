@@ -151,19 +151,34 @@ function setFeatureStyle(feature, status) {
   })
 }
 
-/** 路径线样式 */
-function routeLineStyle() {
-  return new Style({
-    stroke: new Stroke({ color: '#ff9d00', width: 5 })
-  })
-}
-
 /** 初始化地图 */
 async function initMap() {
-  const { lng, lat, msg } = await store.locateCurrent()
+  const { lng, lat, msg } = await store.locateCurrent(true)
 
-  const center = fromLonLat([store.center.lng, store.center.lat])
+  // openlayer: WGS-84（经纬度直接渲染，矢量瓦片基于 EPSG:3857）
+  // 高德：GCJ-02（火星坐标系，矢量瓦片基于 EPSG:3857）
+  const center = fromLonLat([lng, lat])
   locateTip.value = msg
+  console.log(lng, lat, center)
+
+  const centerFeature = new Feature({
+    geometry: new Point(center)
+  })
+  centerFeature.setStyle(
+    new Style({
+      zIndex: 1000,
+      image: new CircleStyle({
+        radius: 14,
+        fill: new Fill({ color: '#ff0000' }),
+        stroke: new Stroke({ color: '#ffffff', width: 2 })
+      }),
+      text: new Text({
+        text: '中心',
+        fill: new Fill({ color: '#ffffff' }),
+        font: 'bold 13px sans-serif'
+      })
+    })
+  )
 
   vectorSource = new VectorSource()
 
@@ -182,6 +197,12 @@ async function initMap() {
           url: 'https://wprd0{1-4}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&style=7&x={x}&y={y}&z={z}'
         })
       }),
+      // 中心点
+      new VectorLayer({
+        source: new VectorSource({
+          features: [centerFeature]
+        })
+      }),
       // 矢量图层
       new VectorLayer({ source: vectorSource }),
       // 框选圆图层（置于最上层）
@@ -189,7 +210,11 @@ async function initMap() {
       // 路径图层（最上层）
       new VectorLayer({ source: routeSource })
     ],
-    view: new View({ center, zoom: 14 }),
+    view: new View({
+      center,
+      zoom: 14,
+      maxZoom: 18
+    }),
     controls: defaultControls({
       zoom: true,
       zoomOptions: {

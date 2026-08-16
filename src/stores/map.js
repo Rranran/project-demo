@@ -1,14 +1,16 @@
 import { defineStore } from 'pinia'
 import mitt from 'mitt'
+import { wgs84ToGcj02 } from '@/utils/amap'
 
 /** 默认中心点 */
-export const DEFAULT_CENTER = { lng: 106.45032694702266, lat: 29.53488196544536 }
+export const DEFAULT_CENTER = { lng:106.450852 , lat: 29.534920 }
 
 /** 地图事件总线：用于在 store 与具体地图实现之间解耦通信 */
 export const mapEvents = mitt()
 
 export const useMapStore = defineStore('map', {
   state: () => ({
+    projection: 'wgs84',
     /** 地图中心（当前位置） */
     center: { ...DEFAULT_CENTER },
     /** 是否成功定位 */
@@ -35,6 +37,9 @@ export const useMapStore = defineStore('map', {
     setLocated(val) {
       this.located = val
     },
+    setProjection(val) {
+      this.projection = val
+    },
     /** 左侧列表选中 */
     selectPoint(point) {
       mapEvents.emit('selectPoint', point)
@@ -54,12 +59,14 @@ export const useMapStore = defineStore('map', {
       this.selectedPoints = []
     },
     /** 获取当前位置，失败时显示默认（使用 HTML5 Geolocation） */
-    locateCurrent() {
+    locateCurrent(needTransform = false) {
+      this.setProjection(needTransform ? 'gcj02' : 'wgs84')
       return new Promise((resolve) => {
         const fallback = (msg) => {
-          this.setCenter(DEFAULT_CENTER.lng, DEFAULT_CENTER.lat)
+          const [lng, lat] = needTransform ? wgs84ToGcj02(DEFAULT_CENTER.lng, DEFAULT_CENTER.lat) : [DEFAULT_CENTER.lng, DEFAULT_CENTER.lat]
+          this.setCenter(lng, lat)
           this.setLocated(false)
-          resolve({ ...DEFAULT_CENTER, msg })
+          resolve({ lng, lat, msg })
         }
 
         if (!('geolocation' in navigator)) {
@@ -69,8 +76,8 @@ export const useMapStore = defineStore('map', {
 
         navigator.geolocation.getCurrentPosition(
           (pos) => {
-            const lng = Number(pos.coords.longitude.toFixed(6))
-            const lat = Number(pos.coords.latitude.toFixed(6))
+            const location = { lng: Number(pos.coords.longitude.toFixed(6)), lat: Number(pos.coords.latitude.toFixed(6))}
+            const [lng, lat] = needTransform ? wgs84ToGcj02(location.lng, location.lat) : [location.lng, location.lat]
             this.setCenter(lng, lat)
             this.setLocated(true)
             resolve({ lng, lat })

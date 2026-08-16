@@ -1,21 +1,44 @@
 import { createRouter, createWebHistory } from 'vue-router'
 
-const router = createRouter({
-  history: createWebHistory(),
-  routes: [
+
+export const routes = [
     {
       path: '/',
-      name: 'Amap',
-      component: () => import('../views/amap/Index.vue'),
-      meta: {title: '高德地图'}
+      name: 'Home',
+      redirect: { name: 'Map' }
     },
     {
-      path: '/open-layers',
-      name: 'OpenLayers',
-      component: () => import('../views/open-layers/Index.vue'),
-      meta: { title: 'OpenLayers' }
-    }
+      path: '/map',
+      name: 'Map',
+      component: () => import('@/components/Route.vue'),
+      meta: { title: '地图'},
+      redirect: { name: 'Compare' },
+      children: [
+        {
+          path: 'compare',
+          name: 'Compare',
+          component: () => import('../views/compare/Index.vue'),
+          meta: { title: '对比' }
+        },
+        {
+          path: 'open-layers',
+          name: 'OpenLayers',
+          component: () => import('../views/open-layers/Index.vue'),
+          meta: { title: 'OpenLayers' }
+        },
+        {
+          path: 'amap',
+          name: 'Amap',
+          component: () => import('../views/amap/Index.vue'),
+          meta: {title: '高德地图'}
+        },
+      ]
+    },
   ]
+
+const router = createRouter({
+  history: createWebHistory(),
+  routes,
 })
 
 export default router

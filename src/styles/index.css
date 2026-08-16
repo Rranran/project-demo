@@ -13,36 +13,6 @@ body,
     'Microsoft YaHei', Arial, sans-serif;
 }
 
-/* ===== 地图点位 Marker 样式 ===== */
-.map-point-marker {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: #409eff;
-  color: #fff;
-  font-size: 10px;
-  font-weight: 600;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 2px solid #fff;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
-  cursor: pointer;
-  transition: transform 0.3s ease, background-color 0.3s ease;
-  transform-origin: center center;
-  user-select: none;
-}
-
-.map-point-marker:hover {
-  background: #66b1ff;
-}
-
-.map-point-marker.is-active {
-  background: #f56c6c;
-  transform: scale(1.5);
-  z-index: 999;
-  box-shadow: 0 4px 12px rgba(245, 108, 108, 0.6);
-}
 
 /* ===== 左侧面板动画 ===== */
 .panel-fade-enter-active,

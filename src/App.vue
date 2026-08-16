@@ -5,15 +5,25 @@
       :default-active="activeIndex"
       mode="horizontal"
       :ellipsis="false"
-      class="app-header"
       @select="handleSelect"
     >
       <div class="app-logo">
         <span class="app-title">项目demo</span>
       </div>
-      <el-menu-item v-for="(menu, index) in menus" :key="index" :index="menu.path">
-        {{ menu.name }}
-      </el-menu-item>
+      <template v-for="(menu, index) in menus">
+        <el-sub-menu v-if="menu.children" :key="`submenu-${index}`" :index="menu.path">
+          <template #title>{{ menu.name }}</template>
+          <el-menu-item
+            v-for="(subMenu, subIndex) in menu.children"
+            :key="`menu-${subIndex}`"
+            :index="subMenu.path"
+            >{{ subMenu.name }}
+          </el-menu-item>
+        </el-sub-menu>
+        <el-menu-item v-else :key="`menu-${index}`" :index="menu.path">
+          {{ menu.name }}
+        </el-menu-item>
+      </template>
     </el-menu>
     <!-- 主内容区 -->
     <main class="app-content">
@@ -23,17 +33,30 @@
 </template>
 
 <script setup>
+import { routes } from '@/router/index'
 const route = useRoute()
 const router = useRouter()
 
 const menus = ref([])
 
+function buildMenus(list) {
+  return list
+    .map(({ meta, children, name, redirect }) => {
+      const { path } = router.resolve({ name })
+      return {
+        name: meta?.title,
+        redirect,
+        routeName: name,
+        path,
+        children: children && children.length ? buildMenus(children) : null
+      }
+    })
+    .filter((item) => item.name)
+}
+
 onMounted(() => {
-  const routers = router.getRoutes()
-  menus.value = routers.map(({ path, meta }) => ({
-    name: meta.title,
-    path
-  }))
+  menus.value = buildMenus(routes)
+  console.log(menus.value, router)
 })
 
 /** 当前激活菜单项 = 当前路由路径 */
@@ -51,12 +74,14 @@ body,
 #app {
   height: 100%;
   margin: 0;
+  display: flex;
+  flex-direction: column;
 }
 
 .app-layout {
   display: flex;
-  flex-direction: column;
   height: 100%;
+  flex-direction: column;
 }
 
 .app-header {
